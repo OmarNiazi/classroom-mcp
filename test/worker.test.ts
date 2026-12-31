@@ -74,7 +74,8 @@ before(async () => {
   worker = new Miniflare(
     convertV4MiniflareOptions({
       modules: true,
-      scriptPath: join(buildFolder, 'worker.js'),
+      rootPath: buildFolder,
+      scriptPath: 'worker.js',
       compatibilityDate: '2026-12-01',
       compatibilityFlags: ['global_fetch_strictly_public'],
       kvNamespaces: ['OAUTH_KV'],
