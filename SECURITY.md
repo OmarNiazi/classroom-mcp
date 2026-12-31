@@ -1,8 +1,11 @@
 # Security
 
-Report vulnerabilities privately via GitHub's **Security -> Report a vulnerability** tab on <https://github.com/OmarNiazi/classroom-mcp> (do not open public issues), especially token leaks, OAuth hijack, or cross-account exposure.
+Please report problems privately through **Security > Report a vulnerability** on [GitHub](https://github.com/OmarNiazi/classroom-mcp), and don't open a public issue. Anything that lets one person see another's Classroom matters most.
 
-## Intentional Design
-- `src/classroom_mcp/client_config.json` holds a Desktop OAuth client secret that is public by design (Google treats Desktop client secrets as non-confidential; user data is protected by each user's token).
-- Browser sign-in opens a transient loopback-only (`127.0.0.1`, random port) listener using PKCE and `state`, closing after completion or 5 minutes.
-- Saved tokens live in the user config dir (`0600` on macOS/Linux).
+## How sign-in is protected
+
+- The server gives each app its own token and never hands out Google's. A token from anywhere else is refused.
+- Google's tokens are encrypted with a key that only the connected app holds. Someone who copied the storage could not read them.
+- You approve each app on our page before Google is involved. A sign-in can only be finished in the browser that started it, once, within ten minutes.
+- Google access is read-only, and covers only your own work.
+- Logs contain error types and status codes. They leave out names, questions and Classroom content.

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>classroom-mcp: Google Classroom in your AI app</title>
+  <meta name="description" content="Ask your AI app what's due, what's graded and what your teachers posted on Google Classroom.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>Ask your AI app what's due on Google Classroom</h1>
+  <p>Add this address to Claude, ChatGPT, Cursor or any other app that supports MCP, then sign in with Google. There is nothing to install.</p>
+
+  <div class="copy">
+    <span class="address" data-text="{address}"></span>
+    <button type="button">Copy</button>
+  </div>
+
+  <p>Then ask things like:</p>
+  <ul>
+    <li>What do I still have to hand in this week?</li>
+    <li>What does the networks assignment ask for?</li>
+    <li>Did any teacher post something since Monday?</li>
+  </ul>
+
+  <h2>Add it to your app</h2>
+
+  <details open>
+    <summary>Claude (web, desktop and phone)</summary>
+    <ol>
+      <li>Open <a href="https://claude.ai/customize/connectors">Connectors</a> and choose <strong>Add</strong>, then <strong>Add custom connector</strong>.</li>
+      <li>Paste the address, continue, and choose <strong>Connect</strong>.</li>
+    </ol>
+  </details>
+
+  <details>
+    <summary>ChatGPT</summary>
+    <ol>
+      <li>Open <a href="https://chatgpt.com/plugins">Plugins</a> on the web, choose the plus button, then <strong>Add custom MCP server</strong>.</li>
+      <li>Paste the address, choose <strong>OAuth</strong>, and create it.</li>
+      <li>Install it, then sign in.</li>
+    </ol>
+  </details>
+
+  <details>
+    <summary>Cursor</summary>
+    <p><a class="button" data-link="cursor">Add to Cursor</a></p>
+  </details>
+
+  <details>
+    <summary>VS Code</summary>
+    <p><a class="button" data-link="vscode">Add to VS Code</a></p>
+    <p>If the button does nothing, run <strong>MCP: Add Server</strong> from the command palette, choose HTTP and paste the address.</p>
+  </details>
+
+  <details>
+    <summary>Claude Code</summary>
+    <div class="copy">
+      <code data-text="claude mcp add --transport http --scope user classroom {address}"></code>
+      <button type="button">Copy</button>
+    </div>
+    <p>Then type <code>/mcp</code> in Claude Code to sign in.</p>
+  </details>
+
+  <details>
+    <summary>Codex</summary>
+    <div class="copy">
+      <code data-text="codex mcp add classroom --url {address}"></code>
+      <button type="button">Copy</button>
+    </div>
+    <p>Then run <code>codex mcp login classroom</code> to sign in.</p>
+  </details>
+
+  <details>
+    <summary>Gemini CLI</summary>
+    <div class="copy">
+      <code data-text="gemini mcp add --transport http --scope user classroom {address}"></code>
+      <button type="button">Copy</button>
+    </div>
+    <p>Then type <code>/mcp auth classroom</code> in Gemini CLI to sign in.</p>
+  </details>
+
+  <details>
+    <summary>Any other app</summary>
+    <p>Look for a setting that adds a remote or HTTP MCP server, and paste the address. The app opens the sign-in page itself.</p>
+  </details>
+
+  <h2>Before you sign in</h2>
+  <ul>
+    <li>Pick the Google account you use for Classroom, and leave every box ticked.</li>
+    <li>Google may say it hasn't verified this app. Choose <strong>Advanced</strong>, then the <strong>Go to</strong> link.</li>
+    <li>If Google says access is blocked, your school has to allow the app. Only its IT admin can do that.</li>
+  </ul>
+
+  <h2>What it can see</h2>
+  <p>It reads your classes, coursework, grades and announcements. It cannot submit, post or change anything. None of it is saved on the server. The <a href="/privacy">privacy page</a> has the details, and the <a href="https://github.com/OmarNiazi/classroom-mcp">code is on GitHub</a>.</p>
+</main>
+
+<script>
+  const address = `${location.origin}/mcp`;
+
+  for (const element of document.querySelectorAll('[data-text]')) {
+    element.textContent = element.dataset.text.replace('{address}', address);
+  }
+
+  const installLinks = {
+    cursor: `cursor://anysphere.cursor-deeplink/mcp/install?name=classroom&config=${encodeURIComponent(btoa(JSON.stringify({ url: address })))}`,
+    vscode: `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: 'classroom', type: 'http', url: address }))}`,
+  };
+  for (const link of document.querySelectorAll('[data-link]')) link.href = installLinks[link.dataset.link];
+
+  for (const button of document.querySelectorAll('.copy button')) {
+    button.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(button.previousElementSibling.textContent);
+      button.textContent = 'Copied';
+      setTimeout(() => (button.textContent = 'Copy'), 2000);
+    });
+  }
+</script>
+</body>
+</html>

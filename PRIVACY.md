@@ -1,18 +1,7 @@
-# Privacy Policy
+# Privacy
 
-_Last updated: 2026-10-03_
+The policy for the hosted server is [public/privacy.html](public/privacy.html), which the server shows at `/privacy`.
 
-`classroom-mcp` is open-source software that runs entirely on your own computer with no project-run servers, analytics, telemetry, or logs.
+## The older version from PyPI (0.2.1 and earlier)
 
-## Data Accessed (Read-Only)
-- `classroom.courses.readonly` — your enrolled classes and assignments.
-- `classroom.announcements.readonly` — teacher announcements.
-- `classroom.student-submissions.me.readonly` — your own submission status and grades (never classmates').
-
-## Storage & Limited Use
-- Your OAuth token is stored only in your local user config directory and is never sent to the authors or third parties.
-- Classroom data is fetched directly from Google and passed only to the AI app you connected (governed by that app's privacy policy).
-- Use of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements: data is used solely to answer your requests, and is never transferred, used for advertising, or used to train AI models by this project.
-
-## Revoking Access & Contact
-Run `uvx --managed-python classroom-mcp logout` or remove access at <https://myaccount.google.com/permissions>. Questions: <https://github.com/OmarNiazi/classroom-mcp/issues>.
+That version runs on your own computer. It keeps your Google sign-in in your user config folder, talks to Google directly, and sends nothing to this project. To remove it, run `uvx --managed-python classroom-mcp logout`, or remove access in [your Google Account](https://myaccount.google.com/connections).

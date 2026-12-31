@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy: classroom-mcp</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>Privacy</h1>
+  <p class="quiet-text">Last updated 1 January 2027</p>
+
+  <p>classroom-mcp passes your Google Classroom information to the AI app you connect, when that app asks for it. It has no ads, analytics or tracking.</p>
+
+  <h2>What it reads from Google</h2>
+  <ul>
+    <li>The names of your active classes.</li>
+    <li>Coursework, and your own submission status and grades. It has no access to your classmates' work.</li>
+    <li>Class announcements.</li>
+    <li>Your Google account number, which tells one student from another. It does not ask for your name or email address.</li>
+  </ul>
+  <p>All of this access is read-only.</p>
+
+  <h2>What is stored</h2>
+  <p>The server runs on Cloudflare. For each app you connect it stores:</p>
+  <ul>
+    <li>your Google account number and the time you connected,</li>
+    <li>the keys Google gave us to read your Classroom, and your time zone. These are encrypted, and the key to open them is held by your AI app. The server can only read them while your app is making a request.</li>
+  </ul>
+  <p>Your classes, coursework, grades and announcements are fetched when you ask, sent to your app and never saved. A connection you have not used for 90 days is deleted.</p>
+
+  <h2>Who else sees it</h2>
+  <p>The AI app you connected receives the answers, and its own privacy policy covers what it does with them. Nobody else does. Your information is never sold, used for advertising or used by this project to train AI models.</p>
+  <p>Use of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
+
+  <h2>Removing access</h2>
+  <p>Remove classroom-mcp from <a href="https://myaccount.google.com/connections">your Google Account's connections</a>. It stops working within the hour, and the stored connection is deleted the next time your app tries to use it, or after 90 days. Removing the connector in one AI app disconnects only that app.</p>
+
+  <h2>Questions</h2>
+  <p>Open an issue <a href="https://github.com/OmarNiazi/classroom-mcp/issues">on GitHub</a>. Please don't include private information there.</p>
+
+  <p><a href="/">Back to the home page</a></p>
+</main>
+</body>
+</html>

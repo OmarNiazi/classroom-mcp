@@ -1,21 +1,22 @@
-# OAuth secrets - NEVER commit these.
-# credentials.json holds the OAuth client ID/secret.
-# token.json holds a live refresh token for the student's Google account.
+# Secrets. Never commit these.
+.dev.vars*
+!.dev.vars.example
+.env*
 credentials.json
 token.json
 
-# Python
+# Dependencies and build output
+node_modules/
 dist/
-build/
-.pytest_cache/
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
-env/
+.wrangler/
+worker-configuration.d.ts
 
-# Editor / OS noise
+# Left over from the Python version
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Editor and OS noise
 .vscode/
 .idea/
 *.swp

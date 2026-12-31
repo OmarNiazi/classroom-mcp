@@ -1,54 +1,77 @@
 # classroom-mcp
 
-Read-only **Google Classroom** MCP server for students (Claude Desktop, Claude Code, Cursor, VS Code). Lists active classes, assignments with your submission status/grades, and announcements—cannot submit, post, or modify anything.
+This lets an AI app read your Google Classroom, so you can ask what's due instead of opening every class. It works with Claude, ChatGPT, Cursor, VS Code, Codex, Gemini CLI and anything else that supports MCP.
 
-## Install
+It is read-only. It can't submit, post or change anything.
 
-**Windows** (Command Prompt or PowerShell):
-```powershell
-powershell -NoProfile -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/OmarNiazi/classroom-mcp/main/install.ps1 | iex"
+## Use it
+
+Add this address to your app as a remote MCP server (some apps call it a custom connector), then sign in with Google:
+
+```
+https://classroom-mcp.omarniazi.workers.dev/mcp
 ```
 
-**macOS / Linux** (Terminal):
+There is nothing to install. The [home page](https://classroom-mcp.omarniazi.workers.dev) has steps for each app.
+
+Then ask something like "What do I still have to hand in this week?"
+
+## What the assistant gets
+
+| Tool | What it does |
+| --- | --- |
+| `list_work` | Coursework from every class with due date, status and grade. Shows what is still to do unless asked otherwise, and can leave out other sections' work. |
+| `read_work` | Full instructions, points, attachments and links for one item. |
+| `list_announcements` | What teachers posted, newest first. |
+| `list_courses` | Names of your active classes. |
+
+Everything an MCP server returns takes up space in the conversation, so I kept the answers short. Classes and assignments are found by name, which means no IDs. Links and long instructions only appear when the assistant opens an item.
+
+On a made-up semester of 12 classes, answering "What's due?" took my first version 13 tool calls and about 14,000 characters. This one needs one call and about 1,500.
+
+## How it works
+
+It is a small Cloudflare Worker with no database. Your app holds the key to your sign-in, so the server can only read your Classroom while your app is asking it something. Nothing from your classes is stored. The [privacy page](public/privacy.html) lists exactly what is.
+
+| File | What is in it |
+| --- | --- |
+| [`src/worker.ts`](src/worker.ts) | Entry point and sign-in settings |
+| [`src/sign-in.ts`](src/sign-in.ts) | The steps from an app to Google and back |
+| [`src/google.ts`](src/google.ts) | Google's sign-in endpoints |
+| [`src/pages.ts`](src/pages.ts) | The pages you see while connecting |
+| [`src/mcp.ts`](src/mcp.ts) | The tools and their descriptions |
+| [`src/coursework.ts`](src/coursework.ts), [`src/announcements.ts`](src/announcements.ts) | What the tools answer |
+| [`src/sections.ts`](src/sections.ts) | Telling which section a title is for |
+| [`src/courses.ts`](src/courses.ts) | Finding classes by name, and reading several at once |
+| [`src/classroom.ts`](src/classroom.ts) | The Google Classroom API |
+| [`src/dates.ts`](src/dates.ts) | Due dates in your time zone |
+
+## Run your own
+
+You need Node 24, a Cloudflare account and a Google Cloud project with the Classroom API turned on.
+
+1. In Google Cloud, create an OAuth client of type **Web application**. Add `https://YOUR-ADDRESS/google/callback` as a redirect URI, and `http://localhost:8787/google/callback` if you want to run it locally.
+2. Put your address in `PUBLIC_URL` in [`wrangler.jsonc`](wrangler.jsonc).
+3. Store the client's ID and secret, then deploy:
+
 ```sh
-curl -LsSf https://raw.githubusercontent.com/OmarNiazi/classroom-mcp/main/install.sh | sh
+npm install
+npx wrangler login
+npx wrangler secret put GOOGLE_CLIENT_ID
+npx wrangler secret put GOOGLE_CLIENT_SECRET
+npm run deploy
 ```
 
-The installer adds [uv](https://docs.astral.sh/uv/) if missing, registers `classroom-mcp` in detected AI apps (backing up existing configs), and opens Google sign-in:
-1. Pick your Classroom Google account.
-2. On **"Google hasn't verified this app"**, click **Advanced -> Go to classroom-mcp (unsafe)**.
-3. Leave all read-only permission boxes ticked, then quit and reopen your AI app (Windows: tray icon -> Quit; macOS: `Cmd+Q`).
+To run it on your computer, copy `.dev.vars.example` to `.dev.vars`, fill it in and use `npm run dev`. `npm test` runs the tests, which use a made-up Google and need no accounts.
 
-## Commands & Manual Setup
-```sh
-uvx --managed-python classroom-mcp@latest setup   # install or update (refreshes uv cache)
-uvx --managed-python classroom-mcp remove         # unregister from AI apps
-uvx --managed-python classroom-mcp login          # sign in now (otherwise starts on first use)
-uvx --managed-python classroom-mcp logout         # revoke Google access and delete local token
-uvx --managed-python classroom-mcp status         # check sign-in status and token path
-```
-For other MCP hosts (e.g. VS Code `.vscode/mcp.json`):
-```json
-{ "servers": { "google-classroom": { "command": "uvx", "args": ["--managed-python", "classroom-mcp"] } } }
-```
+## What isn't good yet
 
-## Tools & Privacy
-- `get_all_courses` — active enrolled classes.
-- `get_assessment_items` — coursework, due dates, grades, attachment names, and your submission status (`only_pending` filter).
-- `read_stream_announcements` — course announcements, newest first.
+- Google hasn't verified the app, so it shows a warning at sign-in and allows 100 people in total.
+- Some schools block apps like this. Only their IT admin can allow it.
+- It checks your 20 newest active classes in one go. You can still ask about an older one by name.
+- It can't tell when a teammate has handed in your group's work, because Google only shows your own account. Those items say "past due, not turned in".
+- It lists attachments with links but can't open them, because that needs access to your Google Drive.
 
-Everything runs locally with no project servers or analytics. Your OAuth token stays in `%LOCALAPPDATA%\classroom-mcp\` (Windows), `~/Library/Application Support/classroom-mcp/` (macOS), or `~/.config/classroom-mcp/` (Linux). See [PRIVACY.md](https://github.com/OmarNiazi/classroom-mcp/blob/main/PRIVACY.md) and [SECURITY.md](https://github.com/OmarNiazi/classroom-mcp/blob/main/SECURITY.md).
+The first version ran on your own computer. It is still [on PyPI](https://pypi.org/project/classroom-mcp/) as 0.2.1, and its code is in this repository's history.
 
-## Troubleshooting
-- **"Access blocked" / school account:** School-managed Workspace accounts often block unverified third-party apps; only your school IT admin can allow it (personal Google accounts work).
-- **Missing in Claude Desktop:** Quit Claude Desktop completely from the system tray / `Cmd+Q`, re-run `setup`, then reopen it.
-- **`uvx` not found:** Restart your computer or use the full path (`~/.local/bin/uvx` or `C:\\Users\\<you>\\.local\\bin\\uvx.exe`).
-- **Limits:** Active classes only; attachment downloads need Drive scope (not enabled); unverified app has a 100-user cap; desktop-only for now.
-
-## Development
-```sh
-git clone https://github.com/OmarNiazi/classroom-mcp && cd classroom-mcp
-uv sync && uv run pytest
-uv run classroom-mcp
-```
-Env overrides: `CLASSROOM_MCP_CLIENT_SECRETS` (custom Desktop OAuth JSON), `CLASSROOM_MCP_CONFIG_DIR` (alternate token dir). Architecture notes: [docs/DECISIONS.md](https://github.com/OmarNiazi/classroom-mcp/blob/main/docs/DECISIONS.md). License: [MIT](https://github.com/OmarNiazi/classroom-mcp/blob/main/LICENSE).
+[MIT license](LICENSE). Notes on the bigger decisions are in [docs/DECISIONS.md](docs/DECISIONS.md).
