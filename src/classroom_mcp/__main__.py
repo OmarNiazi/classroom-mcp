@@ -104,8 +104,10 @@ def _close_claude_desktop_first(clients):
     if sys.platform == "win32":
         print("  Right-click the Claude icon in the system tray (bottom-right, near the clock)")
         print("  and choose Quit. Closing the window isn't enough.")
-    else:
+    elif sys.platform == "darwin":
         print("  Click on Claude Desktop and press Cmd+Q.")
+    else:
+        print("  Quit Claude Desktop completely (closing the window may leave it in the tray).")
     print("Waiting for Claude Desktop to close (up to 5 minutes)...")
     try:
         closed = hosts.wait_until_claude_desktop_closed()

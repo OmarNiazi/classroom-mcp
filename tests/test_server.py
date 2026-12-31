@@ -27,12 +27,68 @@ def test_tools_are_listed_unchanged():
         "get_assessment_items",
         "read_stream_announcements",
     ]
+    for tool in tools:
+        assert tool.annotations is not None
+        assert tool.annotations.readOnlyHint is True
+        assert tool.annotations.destructiveHint is False
+        assert tool.annotations.idempotentHint is True
+        assert tool.annotations.openWorldHint is True
 
 
 def test_missing_course_id_is_reported_without_calling_google(monkeypatch):
     monkeypatch.setattr(server, "_run", lambda *a: pytest.fail("should not reach Google"))
     assert call("get_assessment_items", {}) == "Error: course_id is required."
+    assert call("get_assessment_items", {"course_id": "   "}) == "Error: course_id is required."
+    assert call("get_assessment_items", {"course_id": True}) == "Error: course_id is required."
     assert call("read_stream_announcements", {"course_id": ""}) == "Error: course_id is required."
+    assert call("read_stream_announcements", {"course_id": " \t\n "}) == "Error: course_id is required."
+
+
+def test_course_id_is_normalized(signed_in):
+    signed_in["service"] = FakeService(coursework=[{"courseWork": []}])
+    call("get_assessment_items", {"course_id": "  12345  "})
+    assert signed_in["service"].coursework.calls[0]["courseId"] == "12345"
+
+    signed_in["service"] = FakeService(announcements=[{"announcements": []}])
+    call("read_stream_announcements", {"course_id": 67890})
+    assert signed_in["service"].announcements.calls[0]["courseId"] == "67890"
+
+
+@pytest.mark.parametrize(
+    "given, expected_only_pending",
+    [
+        (False, False),
+        (True, True),
+        ("false", False),
+        ("False", False),
+        ("0", False),
+        ("no", False),
+        ("", False),
+        ("true", True),
+        ("True", True),
+        ("1", True),
+        ("yes", True),
+        ("unexpected", False),
+        (None, False),
+    ],
+)
+def test_only_pending_argument_coercion(signed_in, given, expected_only_pending):
+    signed_in["service"] = FakeService(
+        coursework=[{"courseWork": [{"id": "done", "title": "Done"}, {"id": "todo", "title": "Todo"}]}],
+        submissions=[
+            {
+                "studentSubmissions": [
+                    {"courseWorkId": "done", "state": "TURNED_IN"},
+                    {"courseWorkId": "todo", "state": "CREATED"},
+                ]
+            }
+        ],
+    )
+    text = call("get_assessment_items", {"course_id": "c", "only_pending": given})
+    if expected_only_pending:
+        assert "Todo" in text and "Done" not in text
+    else:
+        assert "Todo" in text and "Done" in text
 
 
 def test_unknown_tool_raises():

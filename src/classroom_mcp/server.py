@@ -62,6 +62,14 @@ def _run(action, fetch):
         return f"Error {action}: {e}"
 
 
+_READ_ONLY_ANNOTATIONS = types.ToolAnnotations(
+    readOnlyHint=True,
+    destructiveHint=False,
+    idempotentHint=True,
+    openWorldHint=True,
+)
+
+
 @server.list_tools()
 async def list_tools() -> list[types.Tool]:
     return [
@@ -73,6 +81,7 @@ async def list_tools() -> list[types.Tool]:
                 "properties": {},
                 "required": [],
             },
+            annotations=_READ_ONLY_ANNOTATIONS,
         ),
         types.Tool(
             name="get_assessment_items",
@@ -96,6 +105,7 @@ async def list_tools() -> list[types.Tool]:
                 },
                 "required": ["course_id"],
             },
+            annotations=_READ_ONLY_ANNOTATIONS,
         ),
         types.Tool(
             name="read_stream_announcements",
@@ -118,6 +128,7 @@ async def list_tools() -> list[types.Tool]:
                 },
                 "required": ["course_id"],
             },
+            annotations=_READ_ONLY_ANNOTATIONS,
         ),
     ]
 
@@ -129,6 +140,27 @@ def _clamp_limit(limit):
         return 20
 
 
+def _parse_bool(value, default=False):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        lowered = value.strip().lower()
+        if lowered in ("true", "1", "yes"):
+            return True
+        if lowered in ("false", "0", "no", ""):
+            return False
+        return default
+    if value is None:
+        return default
+    return bool(value)
+
+
+def _normalize_course_id(value):
+    if value is None or isinstance(value, bool):
+        return ""
+    return str(value).strip()
+
+
 async def dispatch(name, arguments):
     """Resolve a tool call to its text result. Raises only for unknown tools."""
     arguments = arguments or {}
@@ -137,10 +169,10 @@ async def dispatch(name, arguments):
         return await asyncio.to_thread(_run, "fetching courses", classroom.list_courses)
 
     if name == "get_assessment_items":
-        course_id = arguments.get("course_id")
+        course_id = _normalize_course_id(arguments.get("course_id"))
         if not course_id:
             return "Error: course_id is required."
-        only_pending = bool(arguments.get("only_pending", False))
+        only_pending = _parse_bool(arguments.get("only_pending"), default=False)
         return await asyncio.to_thread(
             _run,
             "fetching coursework",
@@ -148,7 +180,7 @@ async def dispatch(name, arguments):
         )
 
     if name == "read_stream_announcements":
-        course_id = arguments.get("course_id")
+        course_id = _normalize_course_id(arguments.get("course_id"))
         if not course_id:
             return "Error: course_id is required."
         limit = _clamp_limit(arguments.get("limit", 20))

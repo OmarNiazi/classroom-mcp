@@ -9,6 +9,7 @@ from classroom_mcp import hosts
 
 CMD = r"C:\Users\Student\.local\bin\uvx.exe"
 ARGS = ["--managed-python", "classroom-mcp"]
+_REAL_CLAUDE_DESKTOP_RUNNING = hosts.claude_desktop_running
 
 
 @pytest.fixture(autouse=True)
@@ -272,6 +273,40 @@ def test_setup_skips_claude_desktop_left_open_but_does_the_rest(tmp_path, monkey
 def test_windows_process_listing_sees_this_python():
     paths = [p.lower() for p in hosts._windows_process_paths()]
     assert sys.executable.lower() in paths or any(p.endswith("python.exe") for p in paths)
+
+
+@pytest.mark.parametrize(
+    "matching_name, expected",
+    [
+        ("Claude", True),
+        ("claude-desktop", True),
+        ("claude", False),
+        (None, False),
+    ],
+)
+def test_linux_claude_desktop_detection(monkeypatch, matching_name, expected):
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append((cmd, kwargs.get("timeout")))
+        code = 0 if cmd[-1] == matching_name else 1
+        return subprocess.CompletedProcess(cmd, code)
+
+    monkeypatch.setattr(hosts.subprocess, "run", fake_run)
+    assert _REAL_CLAUDE_DESKTOP_RUNNING("linux") is expected
+    assert all(cmd[:2] == ["pgrep", "-x"] and cmd[2] != "claude" and timeout == 5 for cmd, timeout in calls)
+
+
+def test_darwin_claude_desktop_detection(monkeypatch):
+    seen = []
+
+    def fake_run(cmd, **kwargs):
+        seen.append((cmd, kwargs.get("timeout")))
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(hosts.subprocess, "run", fake_run)
+    assert _REAL_CLAUDE_DESKTOP_RUNNING("darwin") is True
+    assert seen == [(["pgrep", "-x", "Claude"], 5)]
 
 
 def test_client_filter(tmp_path, monkeypatch):

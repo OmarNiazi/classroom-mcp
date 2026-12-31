@@ -187,7 +187,14 @@ def claude_desktop_running(platform=None):
             return any(is_claude_desktop_exe(p) for p in _windows_process_paths())
         if platform == "darwin":
             # The app's process is "Claude"; the Claude Code CLI is lowercase "claude".
-            return subprocess.run(["pgrep", "-x", "Claude"], capture_output=True).returncode == 0
+            return subprocess.run(["pgrep", "-x", "Claude"], capture_output=True, timeout=5).returncode == 0
+        if platform == "linux":
+            # Community Linux packages run as "claude-desktop" or Electron "Claude"
+            # (never lowercase "claude", which is the Claude Code CLI).
+            return any(
+                subprocess.run(["pgrep", "-x", name], capture_output=True, timeout=5).returncode == 0
+                for name in ("Claude", "claude-desktop")
+            )
     except (OSError, AttributeError, subprocess.SubprocessError):
         pass
     return False  # unknown: don't block setup on it
