@@ -66,7 +66,7 @@ To run it on your computer, copy `.dev.vars.example` to `.dev.vars`, fill it in 
 
 ## What isn't good yet
 
-- Google hasn't verified the app, so it shows a warning at sign-in and allows 100 people in total.
+- Google's sign-in page shows the server's address instead of the name classroom-mcp. Changing that needs a domain of my own.
 - Some schools block apps like this. Only their IT admin can allow it.
 - It checks your 20 newest active classes in one go. You can still ask about an older one by name.
 - It can't tell when a teammate has handed in your group's work, because Google only shows your own account. Those items say "past due, not turned in".

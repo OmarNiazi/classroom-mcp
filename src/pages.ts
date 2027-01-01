@@ -21,7 +21,6 @@ export function consentPage(app: ConsentDescription, handle: string): string {
     <h2>On the next page</h2>
     <ol>
       <li>Pick the Google account you use for Classroom.</li>
-      <li>If Google says it hasn't verified this app, choose <strong>Advanced</strong>, then the <strong>Go to</strong> link.</li>
       <li>Leave every box ticked.</li>
     </ol>
     <form method="post">
