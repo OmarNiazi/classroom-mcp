@@ -9,10 +9,10 @@ It is read-only. It can't submit, post or change anything.
 Add this address to your app as a remote MCP server (some apps call it a custom connector), then sign in with Google:
 
 ```
-https://classroom-mcp.omarniazi.workers.dev/mcp
+https://classroom-mcp.dev/mcp
 ```
 
-There is nothing to install. The [home page](https://classroom-mcp.omarniazi.workers.dev) has steps for each app.
+There is nothing to install. The [home page](https://classroom-mcp.dev) has steps for each app.
 
 Then ask something like "What do I still have to hand in this week?"
 
@@ -66,7 +66,7 @@ To run it on your computer, copy `.dev.vars.example` to `.dev.vars`, fill it in 
 
 ## What isn't good yet
 
-- Google's sign-in page shows the server's address instead of the name classroom-mcp. Changing that needs a domain of my own.
+- Google's sign-in page shows the address classroom-mcp.dev instead of a name and logo, until Google has checked the brand.
 - Some schools block apps like this. Only their IT admin can allow it.
 - It checks your 20 newest active classes in one go. You can still ask about an older one by name.
 - It can't tell when a teammate has handed in your group's work, because Google only shows your own account. Those items say "past due, not turned in".

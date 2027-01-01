@@ -6,12 +6,14 @@
   // Needed before the OAuth library will fetch a client's metadata document.
   "compatibility_flags": ["global_fetch_strictly_public"],
 
+  "routes": [{ "pattern": "classroom-mcp.dev", "custom_domain": true }],
+  // The first address. The Worker sends visitors from there to PUBLIC_URL.
   "workers_dev": true,
   // Every sign-in is tied to one address, so extra addresses for old versions are no use.
   "preview_urls": false,
 
-  // The website. Any path without a file here goes to the Worker.
-  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // The website. The Worker runs first, so that it can redirect visitors from the old address.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
 
   // Sign-ins. Wrangler creates the namespace on the first deploy.
   "kv_namespaces": [{ "binding": "OAUTH_KV" }],
@@ -19,7 +21,7 @@
   "vars": {
     // The address students use, without a trailing slash. Every sign-in is tied to it,
     // so changing it signs everyone out.
-    "PUBLIC_URL": "https://classroom-mcp.omarniazi.workers.dev"
+    "PUBLIC_URL": "https://classroom-mcp.dev"
   },
   // Set each one with `npx wrangler secret put NAME`. For local runs, copy .dev.vars.example to .dev.vars.
   "secrets": { "required": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"] },

@@ -79,6 +79,7 @@ before(async () => {
       compatibilityDate: '2026-12-01',
       compatibilityFlags: ['global_fetch_strictly_public'],
       kvNamespaces: ['OAUTH_KV'],
+      serviceBindings: { ASSETS: (request: Request) => new WorkerResponse(`file for ${new URL(request.url).pathname}`) },
       bindings: { PUBLIC_URL: SITE, GOOGLE_CLIENT_ID: 'our-client', GOOGLE_CLIENT_SECRET: 'our-secret' },
       outboundService: async (request: Request) => {
         const response = await answerAsGoogle(request);
@@ -322,6 +323,14 @@ test('only the account number is readable in storage', async () => {
   const stored = await Promise.all(keys.map(async ({ name, metadata }) => name + JSON.stringify(metadata) + (await storage.get(name))));
   assert.ok(stored.some((entry) => entry.startsWith('grant:1234567890:')));
   assert.doesNotMatch(stored.join('\n'), /google-access|google-refresh|Karachi/);
+});
+
+test('the website is served here, and visitors to an old address are sent here', async () => {
+  assert.equal(await (await send(`${SITE}/privacy`)).text(), 'file for /privacy');
+
+  const moved = await send('https://old-address.test/privacy?from=readme');
+  assert.equal(moved.status, 308);
+  assert.equal(moved.headers.get('location'), `${SITE}/privacy?from=readme`);
 });
 
 test('calls without a valid token are refused and pointed to sign-in', async () => {

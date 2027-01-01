@@ -6,7 +6,7 @@ import { ACCESS_SCOPE, handleSignIn, renewAccess, type SignInEnv, type Student }
 
 const NINETY_DAYS = 90 * 24 * 60 * 60;
 
-export default new OAuthProvider<Env>({
+const server = new OAuthProvider<Env>({
   // Only reached with a valid token, so ctx.props is always a signed-in student.
   apiRoute: '/mcp',
   apiHandler: {
@@ -16,7 +16,7 @@ export default new OAuthProvider<Env>({
     fetch(request, env) {
       const { pathname } = new URL(request.url);
       if (pathname === '/authorize' || pathname === '/google/callback') return handleSignIn(request, env as SignInEnv);
-      return new Response('Not found', { status: 404 });
+      return env.ASSETS.fetch(request);
     },
   },
 
@@ -36,3 +36,11 @@ export default new OAuthProvider<Env>({
   refreshTokenIdleTTL: NINETY_DAYS,
   tokenExchangeCallback: renewAccess,
 });
+
+export default {
+  fetch(request, env, ctx) {
+    const { origin, pathname, search } = new URL(request.url);
+    if (origin !== env.PUBLIC_URL) return Response.redirect(env.PUBLIC_URL + pathname + search, 308);
+    return server.fetch(request, env, ctx);
+  },
+} satisfies ExportedHandler<Env>;
